@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Mess Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="login-page">
+    <div class="login-card">
+      <h1>🍽 Smart Mess</h1>
+      <p>Smart Hostel Meal Management</p>
+
+      <div class="role-buttons">
+        <button onclick="selectRole('student',event)">Student</button>
+        <button onclick="selectRole('manager',event)">Manager</button>
+      </div>
+
+      <form onsubmit="login(event)">
+        <input id="username" placeholder="Enter your name" required>
+        <input id="password" type="password" placeholder="Enter password" required>
+        <button class="primary" type="submit">Login</button>
+      </form>
+      <p id="loginMessage"></p>
+      <small>Demo login: any name and password will work.</small>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app" class="hidden">
+
+    <header class="topbar">
+      <div>
+        <h2>🍽 Smart Mess Management</h2>
+        <span id="welcomeUser"></span>
+      </div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </header>
+
+    <!-- STUDENT NAVIGATION -->
+    <nav id="studentNav" class="navigation hidden">
+      <button onclick="openPage('studentHome')">Dashboard</button>
+      <button onclick="openPage('studentMenu')">Menu</button>
+      <button onclick="openPage('studentBooking')">Booking</button>
+      <button onclick="openPage('studentSuggestions')">Suggest a Meal</button>
+      <button onclick="openPage('studentFeedback')">Feedback</button>
+    </nav>
+
+    <!-- MANAGER NAVIGATION -->
+    <nav id="managerNav" class="navigation hidden">
+      <button onclick="openPage('managerHome')">Dashboard</button>
+      <button onclick="openPage('managerMenu')">Manage Menu</button>
+      <button onclick="openPage('managerPrediction')">Prediction</button>
+      <button onclick="openPage('managerAnalytics')">Analytics</button>
+      <button onclick="openPage('managerInventory')">Inventory</button>
+      <button onclick="openPage('managerWaste')">Food Waste</button>
+      <button onclick="openPage('managerRecipes')">Recipes</button>
+      <button onclick="openPage('managerSuggestions')">Suggestions</button>
+      <button onclick="openPage('managerFeedback')">Feedback</button>
+      <button onclick="openPage('managerCost')">Cost Estimation</button>
+    </nav>
+
+    <main class="container">
+
+      <!-- STUDENT DASHBOARD -->
+      <section id="studentHome" class="page">
+        <h2>Student Dashboard</h2>
+        <div class="cards">
+          <div class="stat-card"><h3 id="studentBookingCount">0</h3><p>My Active Bookings Today</p></div>
+        </div>
+        <div class="feature-grid">
+          <button onclick="openPage('studentMenu')">View Menu</button>
+          <button onclick="openPage('studentBooking')">Book or Cancel Meal</button>
+          <button onclick="openPage('studentSuggestions')">Suggest a Meal</button>
+          <button onclick="openPage('studentFeedback')">Feedback & Replies</button>
+        </div>
+      </section>
+
+      <!-- STUDENT MENU -->
+      <section id="studentMenu" class="page hidden">
+        <h2>Today's Meal Menu</h2>
+        <p>View the meals available today. Booking is available only in the Booking section.</p>
+        <div id="studentMenuList"></div>
+        <h3>Suggestions for Your Next Meal</h3>
+        <div id="mealSuggestions"></div>
+      </section>
+
+      <!-- STUDENT BOOKING -->
+      <section id="studentBooking" class="page hidden">
+        <h2>Meal Booking</h2>
+        <form onsubmit="bookMeal(event)" class="panel">
+          <label>Select Meal</label>
+          <select id="bookingMeal">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+          </select>
+          <button class="primary">Book Meal</button>
+        </form>
+        <h3>My Bookings</h3>
+        <div id="myBookings"></div>
+      </section>
+
+      <!-- STUDENT SUGGESTIONS -->
+      <section id="studentSuggestions" class="page hidden">
+        <h2>Suggest a Meal</h2>
+        <form onsubmit="submitMealSuggestion(event)" class="panel">
+          <label>Meal Type</label>
+          <select id="suggestionMealType">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+          </select>
+          <label>Meal Name</label>
+          <input id="suggestionMealName" placeholder="Enter meal name" required>
+          <label>Reason (optional)</label>
+          <textarea id="suggestionReason" placeholder="Why do you suggest this meal?"></textarea>
+          <button class="primary">Submit Suggestion</button>
+        </form>
+        <h3>My Suggestions</h3>
+        <div id="mySuggestions"></div>
+      </section>
+
+      <!-- STUDENT FEEDBACK -->
+      <section id="studentFeedback" class="page hidden">
+        <h2>Meal Feedback</h2>
+        <form onsubmit="submitFeedback(event)" class="panel">
+          <label>Select Meal</label>
+          <select id="feedbackMeal">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+          </select>
+          <label>Rating</label>
+          <select id="rating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Average</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very Poor</option>
+          </select>
+          <label>Comment</label>
+          <textarea id="feedbackText" placeholder="Share your feedback" required></textarea>
+          <button class="primary">Submit Feedback</button>
+        </form>
+        <h3>Manager Replies</h3>
+        <div id="studentFeedbackReplies"></div>
+      </section>
+
+      <!-- MANAGER DASHBOARD -->
+      <section id="managerHome" class="page hidden">
+        <h2>Manager Dashboard</h2>
+        <div class="cards">
+          <div class="stat-card"><h3 id="totalBookings">0</h3><p>Active Bookings Today</p></div>
+          <div class="stat-card"><h3 id="totalDemand">0</h3><p>Estimated Meals</p></div>
+          <div class="stat-card"><h3 id="totalWaste">0 kg</h3><p>Total Recorded Waste</p></div>
+          <div class="stat-card"><h3 id="pendingSuggestions">0</h3><p>Pending Suggestions</p></div>
+        </div>
+        <div class="feature-grid">
+          <button onclick="openPage('managerMenu')">Manage Menu</button>
+          <button onclick="openPage('managerPrediction')">Demand Prediction</button>
+          <button onclick="openPage('managerAnalytics')">Weekly Analytics</button>
+          <button onclick="openPage('managerInventory')">Inventory Management</button>
+          <button onclick="openPage('managerWaste')">Food Waste Management</button>
+          <button onclick="openPage('managerRecipes')">Recipe Management</button>
+          <button onclick="openPage('managerSuggestions')">Student Suggestions</button>
+          <button onclick="openPage('managerFeedback')">Student Feedback</button>
+          <button onclick="openPage('managerCost')">Cost Estimation</button>
+        </div>
+      </section>
+
+      <!-- MANAGER MENU -->
+      <section id="managerMenu" class="page hidden">
+        <h2>Manage Daily Menu</h2>
+        <form onsubmit="addMenu(event)" class="panel">
+          <label>Meal</label>
+          <select id="menuMeal">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+          </select>
+          <label>Menu Items</label>
+          <textarea id="menuItems" placeholder="Enter items separated by commas" required></textarea>
+          <button class="primary">Save Menu</button>
+        </form>
+        <div id="managerMenuList"></div>
+      </section>
+
+      <!-- PREDICTION -->
+      <section id="managerPrediction" class="page hidden">
+        <h2>Meal Demand Prediction</h2>
+        <p>Estimated quantity = 90% of confirmed bookings + 5 extra plates.</p>
+        <button class="primary" onclick="renderPrediction()">Calculate Prediction</button>
+        <div id="predictionResults"></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="managerAnalytics" class="page hidden">
+        <h2>Weekly Analytics</h2>
+        <div class="panel">
+          <h3>Meals Served This Week</h3>
+          <canvas id="servedChart"></canvas>
+        </div>
+        <div class="panel">
+          <h3>Food Waste This Week (kg)</h3>
+          <canvas id="wasteChart"></canvas>
+        </div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="managerInventory" class="page hidden">
+        <h2>Inventory Management</h2>
+        <form onsubmit="addInventory(event)" class="panel">
+          <label>Ingredient</label>
+          <input id="ingredientName" placeholder="e.g. Rice" required>
+          <label>Quantity</label>
+          <input id="ingredientQty" type="number" min="0.01" step="any" required>
+          <label>Unit</label>
+          <select id="ingredientUnit">
+            <option>kg</option>
+            <option>litre</option>
+            <option>packets</option>
+            <option>pieces</option>
+          </select>
+          <button class="primary">Add Ingredient</button>
+        </form>
+        <div id="inventoryList"></div>
+      </section>
+
+      <!-- FOOD WASTE -->
+      <section id="managerWaste" class="page hidden">
+        <h2>Food Waste Management</h2>
+        <form onsubmit="saveWaste(event)" class="panel">
+          <label>Meal</label>
+          <select id="wasteMeal">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+          </select>
+          <label>Meals Prepared</label>
+          <input id="prepared" type="number" min="0" required>
+          <label>Meals Served</label>
+          <input id="served" type="number" min="0" required>
+          <label>Leftover Food (kg)</label>
+          <input id="leftover" type="number" min="0" step="any" required>
+          <label>Waste Cost per kg (₹)</label>
+          <input id="costPerKg" type="number" min="0" step="any" required>
+          <button class="primary">Record Waste</button>
+        </form>
+        <div id="wasteList"></div>
+      </section>
+
+      <!-- RECIPES -->
+      <section id="managerRecipes" class="page hidden">
+        <h2>Recipe Management</h2>
+        <p>View and edit sample recipes and their ingredient requirements.</p>
+        <div id="recipeList"></div>
+      </section>
+
+      <!-- MANAGER SUGGESTIONS -->
+      <section id="managerSuggestions" class="page hidden">
+        <h2>Student Meal Suggestions</h2>
+        <div id="allSuggestions"></div>
+      </section>
+
+      <!-- MANAGER FEEDBACK -->
+      <section id="managerFeedback" class="page hidden">
+        <h2>Student Feedback</h2>
+        <div id="allFeedback"></div>
+      </section>
+
+      <!-- COST ESTIMATION -->
+      <section id="managerCost" class="page hidden">
+        <h2>Ingredient Cost Estimation</h2>
+        <form onsubmit="addCostIngredient(event)" class="panel">
+          <label>Ingredient Name</label>
+          <input id="costIngredientName" placeholder="e.g. Rice" required>
+          <label>Quantity</label>
+          <input id="costQuantity" type="number" min="0.01" step="any" required>
+          <label>Unit</label>
+          <select id="costUnit">
+            <option>kg</option>
+            <option>litre</option>
+            <option>packets</option>
+            <option>pieces</option>
+          </select>
+          <label>Price per Unit (₹)</label>
+          <input id="costPrice" type="number" min="0" step="any" required>
+          <button class="primary">Add Ingredient</button>
+        </form>
+
+        <div id="costIngredientList"></div>
+        <div class="panel">
+          <label>Number of Plates</label>
+          <input id="costPlates" type="number" min="1" value="100" oninput="updateCostTotal()">
+          <h3>Total Ingredient Cost: ₹<span id="estimatedTotal">0.00</span></h3>
+          <h3>Estimated Cost per Plate: ₹<span id="costPerPlate">0.00</span></h3>
+          <button class="primary" onclick="saveCostEstimate()">Save Estimate</button>
+          <button type="button" onclick="clearCostIngredients()">Clear Estimate</button>
+        </div>
+        <h3>Previous Estimates</h3>
+        <div id="costHistory"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
